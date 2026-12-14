@@ -1,0 +1,7 @@
+const crypto = require("crypto");
+function secret(){return process.env.GRUPZONE_ADMIN_PASSWORD||"";}
+function makeToken(){const exp=Date.now()+8*60*60*1000;const body=String(exp);const sig=crypto.createHmac("sha256",secret()).update(body).digest("hex");return body+"."+sig;}
+function valid(req){const raw=(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("gz_admin="));if(!raw||!secret())return false;const token=decodeURIComponent(raw.slice(9));const parts=token.split(".");if(parts.length!==2||Number(parts[0])<Date.now())return false;const sig=crypto.createHmac("sha256",secret()).update(parts[0]).digest("hex");return parts[1].length===sig.length&&crypto.timingSafeEqual(Buffer.from(parts[1]),Buffer.from(sig));}
+function db(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw new Error("Konfigurasi Supabase belum lengkap di Vercel.");return {url:url.replace(/\/$/,""),key};}
+async function supa(path,options={}){const {url,key}=db();const r=await fetch(url+"/rest/v1/"+path,{...options,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation",...(options.headers||{})}});const body=await r.text();let data;try{data=body?JSON.parse(body):null}catch{data=body}if(!r.ok)throw new Error((data&&data.message)||"Database Supabase gagal memproses permintaan.");return data;}
+module.exports={makeToken,valid,db,supa};
