@@ -7,9 +7,9 @@ module.exports=async function handler(req,res){
   if(required.some(k=>typeof b[k]!=="string"||!b[k].trim()))return res.status(400).json({ok:false,error:"Lengkapi semua data dan bukti transaksi."});
   if(!["image/jpeg","image/png","image/webp"].includes(b.proof_type))return res.status(400).json({ok:false,error:"Format bukti harus JPG, PNG, atau WebP."});
   if(![7,30].includes(Number(b.days)))return res.status(400).json({ok:false,error:"Paket publikasi tidak valid."});
-  if(b.group_name.length>60||b.description.length>400||b.proof_base64.length>7*1024*1024)return res.status(413).json({ok:false,error:"Data terlalu besar atau melebihi batas."});
+  if(b.group_name.length>60||b.description.length>400||b.proof_base64.length>4*1024*1024)return res.status(413).json({ok:false,error:"Data terlalu besar atau melebihi batas."});
   let link;try{link=new URL(b.invite_link);if(link.protocol!=="https:")throw 0;}catch{return res.status(400).json({ok:false,error:"Link undangan harus menggunakan HTTPS."});}
-  const bytes=Buffer.from(b.proof_base64,"base64");if(bytes.length>5*1024*1024)return res.status(413).json({ok:false,error:"Bukti maksimal 5 MB."});
+  const bytes=Buffer.from(b.proof_base64,"base64");if(bytes.length>3*1024*1024)return res.status(413).json({ok:false,error:"Bukti maksimal 5 MB."});
   const {url,key}=db();const ext=b.proof_type==="image/png"?"png":b.proof_type==="image/webp"?"webp":"jpg";const path=Date.now()+"-"+crypto.randomBytes(8).toString("hex")+"."+ext;
   const up=await fetch(url.replace(/\/$/,"")+"/storage/v1/object/grupzone-proofs/"+path,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":b.proof_type,"x-upsert":"false"},body:bytes});
   if(!up.ok){const t=await up.text();throw new Error(t.includes("Bucket not found")?"Bucket grupzone-proofs belum dibuat di Supabase Storage.":"Gagal mengunggah bukti transaksi ke penyimpanan.");}
@@ -17,3 +17,4 @@ module.exports=async function handler(req,res){
   return res.status(200).json({ok:true});
  }catch(e){return res.status(500).json({ok:false,error:e.message||"Terjadi kesalahan server."});}
 };
+module.exports.config={api:{bodyParser:{sizeLimit:'4mb'}}};
