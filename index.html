@@ -102,11 +102,25 @@ input[type=checkbox],input[type=radio]{accent-color:#54e4df}
 <div class="control full"><label for="description">Deskripsi grup *</label><textarea class="field" id="description" required maxlength="400" placeholder="Jelaskan topik dan aturan komunitas..."></textarea></div>
 <div class="control full"><label for="contact">Kontak admin grup *</label><input class="field" id="contact" required placeholder="Nomor WhatsApp atau username Telegram"></div>
 <div class="control full"><label><input id="permission" type="checkbox" required> Saya pemilik/admin grup atau sudah mendapat izin untuk mempublikasikannya.</label></div>
-</div><div class="control full"><label for="proof">Bukti detail transaksi *</label><input class="field" id="proof" type="file" accept="image/png,image/jpeg,image/webp" required><small class="muted">JPG, PNG, atau WebP · Maksimal 3 MB. Pastikan bukti menampilkan nama penerima, nominal, tanggal/jam, status berhasil, dan ID referensi jika tersedia.</small></div><button class="primary" id="submitBtn" type="submit">KIRIM PENGAJUAN</button><div class="notice"><b>SERTAKAN BUKTI DETAIL TRANSAKSI.</b><br>Setelah membayar QRIS, unggah screenshot bukti transaksi di atas. Pengajuan akan masuk ke dashboard Admin GRUPZONE dan diperiksa manual. Grup hanya tayang setelah pembayaran dinyatakan VALID.</div></form>
+</div><div class="control full"><label for="proof">Bukti detail transaksi *</label><input class="field" id="proof" type="file" accept="image/png,image/jpeg,image/webp" required><small class="muted">JPG, PNG, atau WebP · Maksimal 3 MB. Pastikan bukti menampilkan nama penerima, nominal, tanggal/jam, status berhasil, dan ID referensi jika tersedia.</small></div><button class="primary" id="submitBtn" type="submit">KIRIM PENGAJUAN</button><div class="notice"><b>SERTAKAN BUKTI DETAIL TRANSAKSI.</b><br>Setelah membayar melalui DANA atau QRIS, unggah screenshot bukti transaksi di atas. Pengajuan akan masuk ke dashboard Admin GRUPZONE dan diperiksa manual. Grup hanya tayang setelah pembayaran dinyatakan VALID.</div></form>
 <aside class="panel"><div class="eyebrow">PILIH MASA TAYANG</div><h2 style="margin:5px 0 15px">Paket Publikasi</h2><label class="price selected" id="weekLabel"><input type="radio" name="duration" value="7" checked> <strong>Rp3.000</strong><small>7 hari · 1 minggu</small></label><label class="price" id="monthLabel"><input type="radio" name="duration" value="30"> <strong>Rp10.000</strong><small>30 hari · 1 bulan</small></label><div class="payment-box" style="margin-top:18px;padding:16px;border:1px solid #31516a;border-radius:16px;background:#0b1422;text-align:center">
-<div class="eyebrow">PEMBAYARAN QRIS</div><h3 style="margin:5px 0 4px">Scan untuk membayar</h3>
-<img id="qrisImage" alt="QRIS DANA GRUPZONE" style="display:block;width:min(100%,270px);height:auto;margin:12px auto;border-radius:10px;background:white;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&amp;data=00020101021126570011ID.DANA.WWW011893600915301212260102090121226010303UMI51440014ID.CO.QRIS.WWW0215ID10264982664710303UMI5204549953033605802ID5925MAYON%20-%20TOKO%20KELONTONG%2C%20S6010Kota%20Metro61053411263043BD6">
-<b style="display:block">MAYON - TOKO KELONTONG</b><span class="muted" style="font-size:12px">DANA QRIS · Kota Metro</span>
+<div class="eyebrow">PILIH METODE PEMBAYARAN</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0">
+<button type="button" id="payDanaTab" class="field" style="font-weight:900;border-color:var(--cyan);background:#12303a" onclick="setPaymentMethod('dana')">DANA</button>
+<button type="button" id="payQrisTab" class="field" style="font-weight:900" onclick="setPaymentMethod('qris')">QRIS</button>
+</div>
+<div id="danaPayment">
+<h3 style="margin:5px 0 4px">Transfer melalui DANA</h3>
+<div style="margin:14px 0;padding:15px;border:1px solid #31516a;border-radius:13px;background:#142238">
+<span class="muted" style="font-size:12px">Nomor DANA tujuan</span>
+<strong style="display:block;font-size:22px;letter-spacing:1px;color:var(--cyan)">083167673380</strong>
+<button type="button" class="field" style="margin-top:10px;font-weight:850" onclick="copyDanaNumber()">SALIN NOMOR</button>
+</div>
+</div>
+<div id="qrisPayment" style="display:none">
+<h3 style="margin:5px 0 4px">Scan QRIS untuk membayar</h3>
+<img id="qrisImage" alt="QRIS pembayaran GRUPZONE" style="display:block;width:min(100%,270px);height:auto;margin:12px auto;border-radius:10px;background:white;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&amp;data=00020101021126570011ID.DANA.WWW011893600915301212260102090121226010303UMI51440014ID.CO.QRIS.WWW0215ID10264982664710303UMI5204549953033605802ID5925MAYON%20-%20TOKO%20KELONTONG%2C%20S6010Kota%20Metro61053411263043BD6">
+</div>
 <div style="margin-top:12px;padding:10px;border-radius:10px;background:#142238"><span class="muted" style="font-size:12px">Nominal pembayaran</span><strong id="payAmount" style="display:block;font-size:23px;color:var(--cyan)">Rp3.000</strong></div>
 <p class="muted" style="font-size:12px;margin:10px 0 0">Bayar sesuai paket yang dipilih. Setelah transfer, unggah bukti detail transaksi pada formulir. Pengajuan masuk langsung ke dashboard admin.</p>
 </div><p class="muted" style="font-size:12px">Masa tayang dimulai setelah pengajuan disetujui dan pembayaran diverifikasi. Perpanjangan memerlukan pembayaran baru.</p><div class="help"><b>Butuh bantuan?</b><p>Jika sudah transfer tetapi pembayaran terdeteksi tidak valid, hubungi admin untuk pengecekan transaksi.</p><a href="https://wa.me/6282180696427" target="_blank" rel="noopener">WhatsApp Admin: 082180696427 ↗</a></div></aside></div>
@@ -115,6 +129,8 @@ input[type=checkbox],input[type=radio]{accent-color:#54e4df}
 <footer class="wrap footer"><span>© 2026 GRUPZONE · Community Directory</span><span>Temukan komunitas dengan bijak. Bergabung secara sukarela.</span></footer><div id="toast" class="toast"></div>
 <script>
 function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);}
+function setPaymentMethod(method){const dana=method==='dana';document.getElementById('danaPayment').style.display=dana?'block':'none';document.getElementById('qrisPayment').style.display=dana?'none':'block';document.getElementById('payDanaTab').style.borderColor=dana?'var(--cyan)':'var(--line)';document.getElementById('payDanaTab').style.background=dana?'#12303a':'#0b1524';document.getElementById('payQrisTab').style.borderColor=dana?'var(--line)':'var(--cyan)';document.getElementById('payQrisTab').style.background=dana?'#0b1524':'#12303a';}
+function copyDanaNumber(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('083167673380').then(()=>showToast('Nomor DANA berhasil disalin.')).catch(()=>showToast('Nomor DANA: 083167673380'));}else{showToast('Nomor DANA: 083167673380');}}
 let sampleGroups=[];
 async function loadGroups(){try{const r=await fetch('/api/groups');const d=await r.json();if(r.ok&&Array.isArray(d.groups))sampleGroups=d.groups;}catch(e){sampleGroups=[];}renderGroups();}
 function showPage(page){const browse=page==='browse';document.getElementById('browsePage').style.display=browse?'block':'none';document.getElementById('publishPage').classList.toggle('show',!browse);document.getElementById('navBrowse').classList.toggle('active',browse);document.getElementById('navPublish').classList.toggle('active',!browse);window.scrollTo({top:0,behavior:'smooth'});}
